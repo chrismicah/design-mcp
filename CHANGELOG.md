@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+### Contract-first MCP
+
+- The installed default exposes seven contract tools with structured results, three workflow prompts, and resources for contracts, tokens, references and audit receipts.
+- Added bounded source and public URL observations, motion decisions, an independent-review handoff, and confirmed changes with exact-byte undo.
+- Added 2026-07-28 stdio discovery and Skills where supported, with older handshake support and explicit `v2`, `legacy`, and `both` profiles.
+
+
 - Require distinct entry and changed-state images and passing responsive geometry in both social design ballots. Run the regression checks and archive replay in CI. [Release gate](evals/social-design/README.md#run-the-comparison)
 
 - Documented how to identify an older launcher and connect the verified executable. The two tested launchers both reported `0.1.0`, while only the candidate passed `doctor` and exposed the three direction tools. [Launcher recovery test](evidence/benchmark-v1/stale-launcher-recovery.json)

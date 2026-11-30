@@ -21,6 +21,66 @@ SAMPLE = """<main>
 CURRENT_TOOLS = {"direct", "react", "check"}
 
 
+async def contract_smoke(client, folder, names):
+    fixtures = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
+    sample = (fixtures / "contract-sloppy.html").read_text(encoding="utf-8")
+    good = (fixtures / "contract-good.html").read_text(encoding="utf-8")
+    outcomes = {}
+
+    async def call(name, arguments):
+        start = monotonic()
+        response = await client.call_tool(name, arguments)
+        data = response.structured_content
+        assert data and not response.is_error, (name, response)
+        outcomes[name] = {"keys": list(data), "milliseconds": round((monotonic() - start) * 1000)}
+        return data
+
+    draft = await call("generate_design_system", {"product_description": "Sort library returns by barcode", "surface": "form"})
+    assert draft["contract"]["tokens"]["space-target"] and draft["sources"]
+    change = {"create": draft["contract"], "reason": "Record the fixture design", "rule": "design-contract"}
+    preview = await call("load_or_update_design_md", {"request": change | {"action": "preview"}})
+    assert not (folder / "DESIGN.md").exists() and preview["status"] == "preview"
+    write = await call("load_or_update_design_md", {"request": change | {
+        "action": "confirm", "confirmation": preview["confirmation"],
+    }})
+    assert write["status"] == "applied"
+    saved = await call("load_or_update_design_md", {"request": {"action": "read"}})
+    assert saved["sha256"] == write["after_sha256"] and saved["contract"] == draft["contract"]
+    rules = await call("audit_for_slop", {"source_code": sample, "contract": draft["contract"]})
+    assert {"brand-font", "card-in-card", "motion-all", "token-literal"} <= {row["rule"] for row in rules["findings"]}
+    assert (await call("audit_for_slop", {"source_code": good, "contract": draft["contract"]}))["findings"] == []
+    motion = await call("apply_animation_rules", {"interaction": {
+        "purpose": "enter", "component": "Results", "trigger": "Find shelf",
+    }})
+    assert motion["choice"] == "@starting-style" and motion["reduced_motion"]
+    refs = await call("search_design_references", {"query": "dialog", "kind": "component", "limit": 1})
+    assert refs["results"][0]["id"] == "shadcn-dialog"
+    tokens = await call("extract_tokens_from_url_or_code", {"source_code": "main { padding: 1.5rem }"})
+    assert tokens["observations"]["space"][0]["value"] == "1.5rem"
+    polish = await call("critique_and_polish", {
+        "source_code": "main { padding: 1.5rem; }", "source_format": "css", "contract": draft["contract"],
+    })
+    assert "var(--space-large)" in polish["polished_source"]
+    assert polish["status"] == "awaiting-independent-review" and polish["diff"]
+    assert set(outcomes) == names - {"review_page"}
+    if "review_page" in names:
+        response = await client.call_tool("review_page", {"url": "file:///design-mcp-smoke"}, raise_on_error=False)
+        assert response.is_error and response.structured_content["code"] == "unsupported-url"
+        outcomes["review_page"] = {"keys": list(response.structured_content), "milliseconds": None}
+    assert {prompt.name for prompt in await client.list_prompts()} == {
+        "generate-design-system", "critique-ui", "apply-animation-rules",
+    }
+    audit = json.loads((await client.read_resource("design://workspace/audit"))[0].text)
+    assert audit["transactions"][0]["id"] == write["id"]
+    undo = {"undo": write["id"], "reason": "Restore the empty fixture", "rule": "undo"}
+    preview_undo = await call("load_or_update_design_md", {"request": undo | {"action": "preview"}})
+    receipt = await call("load_or_update_design_md", {"request": undo | {
+        "action": "confirm", "confirmation": preview_undo["confirmation"],
+    }})
+    assert receipt["undo_of"] == write["id"] and not (folder / "DESIGN.md").exists()
+    return outcomes
+
+
 async def main():
     command = sys.argv[1] if len(sys.argv) > 1 else sys.executable
     arguments = sys.argv[2:] or ["-m", "design_mcp.cli", "serve"]
@@ -29,13 +89,20 @@ async def main():
     with TemporaryDirectory(prefix="design-mcp-smoke-") as folder:
         Path(folder, "index.html").write_text(SAMPLE, encoding="utf-8")
         surface = os.environ.get("DESIGN_MCP_SURFACE")
-        mode = "v2" if surface is None else surface.strip().lower()
-        env = {"FASTMCP_SHOW_SERVER_BANNER": "false"}
+        mode = "contract" if surface is None else surface.strip().lower()
+        env = {"FASTMCP_SHOW_SERVER_BANNER": "false", "DESIGN_MCP_WORKSPACE": str(Path(folder).resolve()),
+               "DESIGN_MCP_ALLOW_WRITES": "1"}
         if surface is not None:
             env["DESIGN_MCP_SURFACE"] = mode
         transport = StdioTransport(command=command, args=arguments, env=env)
         async with Client(transport, timeout=30) as client:
             tools = await client.list_tools()
+            if mode == "contract":
+                names = {tool.name for tool in tools}
+                assert len(names) == (8 if review_enabled else 7)
+                outcomes = await contract_smoke(client, Path(folder), names)
+                print(json.dumps({"fastmcp": version("fastmcp"), "mode": mode, "tools": outcomes}, indent=2))
+                return
             cases = {
                 "direct": (
                     {"brief": "Build a mobile ticket screen for a train rider."},

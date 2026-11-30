@@ -139,7 +139,7 @@ async def test_corrupt_cache_reaches_the_client_and_directions_still_work(tmp_pa
 
 
 @pytest.mark.parametrize(("mode", "count", "key"), [
-    ("both", 17, "direction"), ("legacy", 14, "page_types"), ("v2", 3, "direction"),
+    ("both", 17, "direction"), ("legacy", 14, "page_types"), ("v2", 3, "direction"), ("contract", 7, "contract"),
 ])
 @pytest.mark.asyncio
 async def test_stdio_discovery_annotations_and_call_from_another_directory(tmp_path, monkeypatch, capfd,
@@ -150,7 +150,7 @@ async def test_stdio_discovery_annotations_and_call_from_another_directory(tmp_p
     report = capfd.readouterr().out
     assert f"{mode}, {count} tools" in report
     assert "PASS stdio initialize" in report and key in result
-    assert ("PASS direction annotations" in report) == (mode != "legacy")
+    assert ("PASS direction annotations" in report) == (mode in {"v2", "both"})
 
 
 def test_doctor_checks_installed_metadata_and_detects_a_shadowed_package(tmp_path, monkeypatch):
@@ -181,12 +181,15 @@ async def test_curated_default_never_opens_legacy_data(monkeypatch, capsys):
     monkeypatch.setattr(corpus, "read_bundled", lambda: pytest.fail("Default checked bundled corpus"))
     monkeypatch.setattr(corpus, "cache_path", lambda: pytest.fail("Default checked legacy cache"))
     api = runpy.run_module("design_mcp.server", run_name="design_mcp._default_server", alter_sys=True)
-    assert {tool.name for tool in await api["mcp"].list_tools()} == {"direct", "react", "check"}
-    result = await api["direct"]("Stage manager turnaround board")
-    assert result["direction"]["id"] == "stage-call-sheet"
+    from design_mcp.contract_mcp import CORE_NAMES
+    from design_mcp.contract_tools import generate_design_system
+
+    assert {tool.name for tool in await api["mcp"].list_tools()} == CORE_NAMES
+    result = await generate_design_system("Stage manager turnaround board")
+    assert result["direction_id"] == "stage-call-sheet"
 
     async def local_client(command, args, mode):
-        assert mode == "v2"
+        assert mode == "contract"
         return "fixture call"
 
     monkeypatch.setattr(doctor, "_stdio", local_client)

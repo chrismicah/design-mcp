@@ -205,7 +205,7 @@ def _browser_arguments(chrome, profile, proxy_port):
     ]
 
 
-async def _capture_browser(url, host, address, chrome, playwriter, scratch, resolve, *, viewport=VIEWPORTS[0]):
+async def _capture_browser(url, host, address, chrome, playwriter, scratch, resolve, *, viewport=VIEWPORTS[0], include_style_samples=False):
     started = time.perf_counter()
     profile, home = scratch / "profile", scratch / "home"
     home.mkdir()
@@ -235,7 +235,7 @@ async def _capture_browser(url, host, address, chrome, playwriter, scratch, reso
             if playwriter is None:
                 from .direct_capture import capture_page
 
-                bundle = await asyncio.wait_for(capture_page(url, web_socket, viewport), 30)
+                bundle = await asyncio.wait_for(capture_page(url, web_socket, viewport, include_style_samples=include_style_samples), 30)
                 relay_ready_at = chrome_ready
             else:
                 relay_port = _free_port()
@@ -259,7 +259,7 @@ async def _capture_browser(url, host, address, chrome, playwriter, scratch, reso
     return bundle
 
 
-def _capture(url, playwriter, chrome, resolve, *, direct_viewport=None):
+def _capture(url, playwriter, chrome, resolve, *, direct_viewport=None, include_style_samples=False):
     started = time.perf_counter()
     clean, host, address = public_target(url, resolve)
     if direct_viewport is None:
@@ -279,7 +279,7 @@ def _capture(url, playwriter, chrome, resolve, *, direct_viewport=None):
     prepared = time.perf_counter()
     try:
         bundle = asyncio.run(_capture_browser(clean, host, address, chrome, playwriter, scratch, resolve,
-                                              viewport=direct_viewport or VIEWPORTS[0]))
+                                              viewport=direct_viewport or VIEWPORTS[0], include_style_samples=include_style_samples))
         browser_done = time.perf_counter()
     except (CaptureError, EvidenceError):
         raise
@@ -301,6 +301,6 @@ def capture(url, playwriter=None, chrome=None, resolve=socket.getaddrinfo):
     return _capture(url, playwriter, chrome, resolve)
 
 
-def capture_pasted_url(url, *, viewport=VIEWPORTS[0]):
+def capture_pasted_url(url, *, viewport=VIEWPORTS[0], include_style_samples=False):
     """Capture one viewport in disposable Chrome without requiring Playwriter."""
-    return _capture(url, None, None, socket.getaddrinfo, direct_viewport=viewport)
+    return _capture(url, None, None, socket.getaddrinfo, direct_viewport=viewport, include_style_samples=include_style_samples)

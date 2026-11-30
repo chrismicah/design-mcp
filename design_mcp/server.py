@@ -1,7 +1,7 @@
 from fastmcp import FastMCP
 from anyio import to_thread
 from mcp.types import ToolAnnotations
-from . import DEFAULT_SURFACE
+from . import DEFAULT_SURFACE, __version__
 from .schema import DesignPattern, Platform, LayoutType
 from .database import DesignDatabase
 from .resources import ResourceError, read_json
@@ -19,17 +19,24 @@ from pathlib import Path
 import os
 
 SURFACE = os.environ.get("DESIGN_MCP_SURFACE", DEFAULT_SURFACE).strip().lower()
-if SURFACE not in {"legacy", "both", "v2"}:
-    raise ValueError("DESIGN_MCP_SURFACE must be legacy, both, or v2")
+if SURFACE not in {"contract", "legacy", "both", "v2"}:
+    raise ValueError("DESIGN_MCP_SURFACE must be contract, legacy, both, or v2")
 
-instructions = (
-    "Start with direct for a new interface brief. Apply one sourced design direction to the actual content. "
-    "Use react for short feedback and check to locate static design issues."
-    if SURFACE != "legacy"
-    else "Provides structured access to design patterns, UI blueprints, and semantic tokens."
+instructions = {
+    "contract": "Start from a project design contract. Use source and rendered evidence to find issues. "
+                "Preview any contract change before confirmation and request independent review before shipping.",
+    "legacy": "Provides structured access to design patterns, UI blueprints, and semantic tokens.",
+}
+mcp = FastMCP(
+    "DesignIntelligence", version=__version__, instructions=instructions.get(
+        SURFACE, "Use direct for a sourced direction, react for feedback and check for source issues."
+    ), strict_input_validation=SURFACE == "contract", mask_error_details=SURFACE == "contract",
 )
-mcp = FastMCP("DesignIntelligence", instructions=instructions)
-if SURFACE != "legacy":
+if SURFACE == "contract":
+    from .contract_mcp import register
+
+    register(mcp)
+if SURFACE in {"v2", "both"}:
     local_read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
     mcp.tool(direct, annotations=local_read)
     mcp.tool(react, annotations=local_read)
@@ -45,7 +52,7 @@ def enable_browser_review():
 
 
 def legacy_tool(function):
-    if SURFACE != "v2":
+    if SURFACE in {"legacy", "both"}:
         mcp.tool(function)
     return function
 

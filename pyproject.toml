@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "design-mcp"
-version = "0.1.0"
-description = "MCP server for sourced UI art direction and local interface review"
+version = "0.2.0"
+description = "MCP server for auditable design contracts and interface review"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -27,6 +27,8 @@ dependencies = [
     "fastmcp==4.1.8; python_version < '3.11'",
     "fastmcp~=4.2.4; python_version >= '3.11'",
     "anyio>=4",
+    "tinycss2>=1.4,<2",
+    "Pillow>=11,<14",
     "pydantic>=2.0.0",
     "httpx>=0.25.0",
     "mcp>=2.3.0,<3",
@@ -50,6 +52,8 @@ design_mcp = [
     "data/*.json",
     "data/tokens/*.json",
     "review/extension/*",
+    "contracts/*.md",
+    "contracts/skills/*/SKILL.md",
 ]
 
 [tool.setuptools.exclude-package-data]

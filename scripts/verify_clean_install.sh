@@ -60,6 +60,11 @@ for obsolete in ("patterns.json", "vision_results.json", "batch_list.json", "rem
         raise SystemExit(f"The distribution still contains {obsolete}")
 if any(path.startswith("design_mcp/prompts/") for path in files):
     raise SystemExit("The distribution still contains the archived prompt templates")
+required = {"design_mcp/contracts/DESIGN.template.md", "design_mcp/contracts/DESIGN.example.md",
+            *{f"design_mcp/contracts/skills/{name}/SKILL.md" for name in
+              ("deslop-audit", "animation-decisions", "independent-polish")}}
+if not required <= files:
+    raise SystemExit(f"Missing contract assets: {required - files}")
 print("PASS package boundary — excludes legacy corpus, offline queues and archived prompts")
 PY
   done
@@ -71,11 +76,14 @@ verify_installed_tool() {
   report=$(unset DESIGN_MCP_SURFACE && "$executable" doctor)
   printf '%s\n' "$report"
   grep -F "PASS interpreter — $python_minor." <<< "$report"
-  grep -F 'PASS stdio tools/list — v2, 3 tools' <<< "$report"
+  grep -F 'PASS stdio tools/list — contract, 7 tools' <<< "$report"
   (unset DESIGN_MCP_SURFACE && "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve)
+  "$client_python" -I "$checkout/scripts/verify_contract_protocol.py" "$executable" serve
+  DESIGN_MCP_SURFACE=v2 "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve
   DESIGN_MCP_SURFACE=both "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve
   DESIGN_MCP_SURFACE=legacy "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve
   (unset DESIGN_MCP_SURFACE && "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve --review)
+  DESIGN_MCP_SURFACE=v2 "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve --review
   DESIGN_MCP_SURFACE=both "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve --review
   DESIGN_MCP_SURFACE=legacy "$client_python" -I "$checkout/scripts/smoke_design_mcp.py" "$executable" serve --review
   extension=$("$executable" review --extension-path | head -1)

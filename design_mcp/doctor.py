@@ -101,15 +101,19 @@ def _legacy_cache(repair):
 async def _stdio(command, args, mode):
     from mcp import ClientSession, StdioServerParameters, stdio_client
 
-    if mode not in {"legacy", "both", "v2"}:
-        raise ValueError("DESIGN_MCP_SURFACE must be legacy, both, or v2.")
+    core = {
+        "generate_design_system", "load_or_update_design_md", "audit_for_slop", "apply_animation_rules",
+        "search_design_references", "extract_tokens_from_url_or_code", "critique_and_polish",
+    }
+    if mode not in {"contract", "legacy", "both", "v2"}:
+        raise ValueError("DESIGN_MCP_SURFACE must be contract, legacy, both, or v2.")
     env = {"DESIGN_MCP_SURFACE": mode, "FASTMCP_SHOW_SERVER_BANNER": "false",
            "FASTMCP_ENV_FILE": os.devnull, "FASTMCP_TELEMETRY_MODE": "off",
            "PYTHONDONTWRITEBYTECODE": "1"}
     if "PYTHONPATH" in os.environ:
         env["PYTHONPATH"] = os.environ["PYTHONPATH"]
     params = StdioServerParameters(command=command, args=args, env=env)
-    expected = {"legacy": LEGACY_TOOLS, "v2": DIRECTION_TOOLS, "both": LEGACY_TOOLS | DIRECTION_TOOLS}[mode]
+    expected = {"contract": core, "legacy": LEGACY_TOOLS, "v2": DIRECTION_TOOLS, "both": LEGACY_TOOLS | DIRECTION_TOOLS}[mode]
     async with stdio_client(params, errlog=sys.stderr) as (reader, writer), ClientSession(reader, writer) as client:
         hello = await client.initialize()
         if hello.server_info.name != "DesignIntelligence":
@@ -127,7 +131,22 @@ async def _stdio(command, args, mode):
                                    ("idempotentHint", True), ("openWorldHint", False)):
                     if hints.get(key) is not value:
                         raise ValueError(f"{tool.name} has an incorrect {key} annotation.")
-        if mode != "legacy":
+        if mode == "contract":
+            from .contract import parse
+            from .contract_mcp import CORE_NAMES
+
+            if names != CORE_NAMES:
+                raise ValueError("Contract tool discovery differs from the registered surface.")
+            if not all(tool.input_schema.get("additionalProperties") is False for tool in tools):
+                raise ValueError("Contract tools must reject unknown arguments.")
+            prompts = {prompt.name for prompt in (await client.list_prompts()).prompts}
+            if prompts != {"generate-design-system", "critique-ui", "apply-animation-rules"}:
+                raise ValueError("Missing contract workflow prompts.")
+            template = await client.read_resource("design://contracts/template")
+            parse(template.contents[0].text)
+            print("PASS contract discovery — strict schemas, three workflows and a readable template")
+            name, arguments, key = "generate_design_system", {"product_description": "Mobile train ticket"}, "contract"
+        elif mode != "legacy":
             print("PASS direction annotations — direct, react, check")
             name, arguments, key = "direct", {"brief": "Mobile train ticket", "surface": "mobile"}, "direction"
         else:

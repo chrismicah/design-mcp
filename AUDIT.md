@@ -128,3 +128,21 @@ Tell counts in tool output, for reference (P2 `calls.*.tells`): each five-result
 The corpus review found 14 distinct behavioral descriptions across 7,080 entries, 6,555 placeholder layout notes, and 5,665 entries that use the same token set. Zero patterns qualify for the new direction library as written. The cull list and rewrite candidates are proposals based on the available entry content. Pixel-level judgment covers the recovered sample. Every new or rewritten direction still needs observable evidence and reviewer approval. [Content audit](CONTENT-AUDIT.md) · [Row-level action list](evidence/content/action_list.csv)
 
 All 742 historical vision-analysis keys join to runtime rows. Of those, 733 match every original field and nine differ in `ui_elements`. [Vision reconciliation](evidence/content/vision-reconciliation.json)
+
+## Contract server audit
+
+The starting revision `39a6f06` exposed three curated direction calls by default and 14 optional historical calls. The curated records supplied reviewed art direction and local source heuristics. The browser pipeline supplied masked Chrome capture and local contrast, overflow and occlusion measurements. The CLI and Python package already supported portable installation. Existing measurements for those paths are scoped to their recorded commits.
+
+The default had no typed, durable design contract, no way for clients to discover contract workflows, and no separation between a source check and independent approval of a polished design. Historical corpus discovery and the separate browser CLI remain available through compatibility routes. The normal contract profile uses reviewed directions and four source-linked component references, without loading the historical pattern corpus.
+
+| Files | Change |
+| --- | --- |
+| `contract.py`, `contract_store.py` | Versioned Markdown block, token roles, targeted updates, guarded workspace transactions, journal, exact-byte undo |
+| `contract_audit.py`, `contract_tools.py` | Parsed CSS gates, source locations, typed requests, bounded image and URL observations, animation choices, safe candidate substitutions and a separate review attestation |
+| `contract_mcp.py`, `server.py`, `cli.py`, `doctor.py` | Seven default tools, resource/prompt discovery, optional Skills, dual-version stdio and private discovery caching |
+| `design_mcp/contracts/`, `data/contract-components.json` | Starter, worked example, three skills and references |
+| `scripts/verify_contract_protocol.py`, `scripts/smoke_design_mcp.py`, portability CI, `tests/test_contract.py` | Protocol and capability checks, good/sloppy cases, confirmation, undo, race coverage and compatibility |
+
+The independent review reproduced an editor save racing the final rename, a substitution that changed a high-contrast role, and an empty negated media rule that suppressed a finding. Regression tests exercise each case. Guarded replacement retains the actual displaced inode for conflict recovery. The source checker treats variants and source locations conservatively. The contract stores normalized evidence hashes, while transaction receipts also retain exact file snapshots.
+
+Deterministic rules are deliberately bounded to CSS and recognizable markup. Unavailable source, dynamic CSS, image-only evidence, unobserved interaction and subjective quality remain in coverage gaps. Public URL captures are opt-in and one-viewport. Screenshots are sampled for visual values. An independent verdict is a client-provided attestation bound to the source and contract hashes. The server does not run a model or score its own output. A new matched visual benchmark, fresh native-client walkthrough, and current Intel and Ventura clean-install results are separate open gates. [Evaluation evidence](EVALS.md)

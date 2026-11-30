@@ -28,6 +28,15 @@ FULL_BATCHES = HISTORICAL_BATCHES + (
 )
 
 
+CONTRACT_TOOLS = {
+    "generate_design_system", "load_or_update_design_md", "audit_for_slop", "apply_animation_rules",
+    "search_design_references", "extract_tokens_from_url_or_code", "critique_and_polish",
+}
+CONTRACT_BATCHES = (
+    ("contract", CONTRACT_TOOLS), *FULL_BATCHES[:3], ("contract", CONTRACT_TOOLS | REVIEW_TOOL), *FULL_BATCHES[3:],
+)
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -54,7 +63,7 @@ def audit(raw, major, arch, revision, require_review=False):
     require(summary in valid_summaries and lines.count(summary) == 1,
             "Missing or incorrect final matrix result")
 
-    protocols = {len(batch): batch for batch in (REVIEW_BATCHES, FULL_BATCHES)}
+    protocols = {len(batch): batch for batch in (REVIEW_BATCHES, FULL_BATCHES, CONTRACT_BATCHES)}
     if not require_review:
         protocols[len(HISTORICAL_BATCHES)] = HISTORICAL_BATCHES
     cells = {}
@@ -73,11 +82,15 @@ def audit(raw, major, arch, revision, require_review=False):
         for installer, start, stop in zip(("pipx", "uv"), entry_points, (entry_points[1].start(), len(cell))):
             report = cell[start.end():stop]
             label = f"Python {minor} via {installer}"
-            require(report.splitlines().count("PASS stdio tools/call — direct returned direction") == 1,
-                    f"{label}: expected a passing doctor call")
             batches = [json.loads(match[0]) for match in re.finditer(r'(?ms)^\{\n  "fastmcp".*?^\}', report)]
             expected = protocols.get(len(batches))
             require(expected is not None, f"{label}: missing or unexpected smoke reports")
+            doctor = ("generate_design_system returned contract" if expected == CONTRACT_BATCHES
+                      else "direct returned direction")
+            require(report.splitlines().count(f"PASS stdio tools/call — {doctor}") == 1,
+                    f"{label}: expected a passing doctor call")
+            if expected == CONTRACT_BATCHES:
+                require("PASS contract protocol" in report, f"{label}: missing modern stdio receipt")
             for batch, (mode, names) in zip(batches, expected):
                 tools = batch["tools"]
                 require(batch["mode"] == mode and set(tools) == names and all(result["keys"] for result in tools.values()),

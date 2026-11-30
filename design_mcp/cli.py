@@ -46,7 +46,7 @@ def main():
                 print("Usage: design-mcp serve [--review]")
                 return
             sys.exit("Usage: design-mcp serve [--review]")
-        mcp.run()
+        mcp.run(transport="stdio", stateless=True, show_banner=False)
         return
 
     if command == "review":

@@ -12,6 +12,40 @@ from .isolated import COLLECTOR, VIEWPORTS, CaptureError, collect_expression
 from .pipeline import _ms
 
 
+_VISIBLE_STYLE_SAMPLES = """(() => {
+    const groups = {
+        color: ['color', 'background-color', 'border-top-color'],
+        type: ['font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing'],
+        space: ['padding-inline-start', 'padding-block-start', 'margin-block-end', 'gap'],
+        radius: ['border-top-left-radius'],
+        elevation: ['box-shadow', 'text-shadow'],
+        motion: ['transition-duration', 'transition-timing-function', 'animation-duration']
+    };
+    const counts = Object.fromEntries(Object.keys(groups).map(group => [group, new Map()]));
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_ELEMENT);
+    let scanned = 0, sampled = 0;
+    while (walker.nextNode() && scanned++ < 900 && sampled < 120) {
+        const element = walker.currentNode;
+        const box = element.getBoundingClientRect();
+        if (!box.width || !box.height || box.bottom <= 0 || box.right <= 0 ||
+            box.left >= innerWidth || box.top >= innerHeight) continue;
+        const style = getComputedStyle(element);
+        if (style.visibility !== 'visible' || style.opacity === '0') continue;
+        sampled++;
+        for (const [group, properties] of Object.entries(groups)) {
+            for (const property of properties) {
+                const value = style.getPropertyValue(property).trim();
+                if (!value || value.length > 160 || /url\\(/i.test(value)) continue;
+                const tally = counts[group];
+                tally.set(value, (tally.get(value) || 0) + 1);
+            }
+        }
+    }
+    return Object.fromEntries(Object.entries(counts).map(([group, tally]) =>
+        [group, [...tally].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([value, count]) => ({value, count}))]));
+})()"""
+
+
 class ChromeSession:
     def __init__(self, socket):
         self.socket = socket
@@ -51,7 +85,7 @@ class ChromeSession:
         return reply["result"]["value"]
 
 
-async def capture_page(url, web_socket, viewport=VIEWPORTS[0]):
+async def capture_page(url, web_socket, viewport=VIEWPORTS[0], *, include_style_samples=False):
     from websockets.asyncio.client import connect
 
     # Only the loopback Chrome subprocess we just started can supply a socket here.
@@ -103,6 +137,7 @@ async def capture_page(url, web_socket, viewport=VIEWPORTS[0]):
             raise CaptureError(f"The site returned HTTP {status}. Check that the page is public and try again.")
         await browser.evaluate(page, "Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1000))]).then(() => true)", **context)
         frame = await browser.evaluate(page, collect_expression(), **context)
+        style_samples = await browser.evaluate(page, _VISIBLE_STYLE_SAMPLES, **context) if include_style_samples else {}
         picture = await browser.call("Page.captureScreenshot", page, format="png", fromSurface=True)
         # A changed document, viewport, or field layout invalidates the mask for these pixels.
         after = await browser.evaluate(page, collect_expression(), **context)
@@ -126,6 +161,7 @@ async def capture_page(url, web_socket, viewport=VIEWPORTS[0]):
                         "user_triggered": True},
             "frames": [frame],
             "thumbnail": masked["thumbnail"],
+            **({"style_samples": style_samples} if include_style_samples else {}),
             "timings_ms": {"page_load": _ms(started, loaded), "capture": _ms(loaded, perf_counter())},
             "url_capture_ms": {},
         }

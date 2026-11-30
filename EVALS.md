@@ -575,3 +575,9 @@ The live comparison froze each installed trial draft as its own control. The man
 | Lift closure and last train | 7.10 → 7.80 | 6.65 → 7.80 | West's two-minute miss and Dock's ten-minute margin stay beside the keyboard switch. The warning still dominates after Groove is selected. |
 
 Each fresh critic preferred the repaired draft and tested recovery in the same visit at both widths. The controls were scored more strictly than in the previous installed comparison. Use the matched scores within these ballots. A future installed comparison must reproduce the gains before promotion. The desktop and phone scores remain below 9.5. [Original installed comparison](#installed-borrowing-and-train-access-transfer)
+
+## Contract server verification
+
+The 0.2 contract profile has a source fixture pair and a transport probe. The deliberately sloppy library-return fixture triggers default type, gradient, nested-card, token, label, and animation findings. The token-backed control has zero source findings and remains in `needs-live-review`. Neither fixture supplies a new blind aesthetic score.
+
+Run `python scripts/smoke_design_mcp.py design-mcp serve` for all seven calls and the confirmed write/undo round trip. Run `python scripts/verify_contract_protocol.py design-mcp serve` for modern discovery without initialization, older handshake discovery, strict argument errors, cache boundaries, and Skills negotiation where supported. Test coverage and host receipts are in [the contract server evidence directory](evidence/contract-server/). [Implementation audit](AUDIT.md#contract-server-audit)

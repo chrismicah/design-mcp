@@ -1,51 +1,39 @@
 # Design MCP
 
-Turn a brief into one sourced art direction. The response gives the coding agent a focal element, type pairing, color roles, layout and mobile order, an interaction, and a reason for the direction.
+Give a coding agent a `DESIGN.md` contract with named tokens, a concrete interface direction, and checks it can run before shipping. Design MCP drafts the contract, audits supplied CSS and markup, and shows a diff before saving a change.
 
 ## Install
 
-Install the verified development build with either command. Both support an explicit `--python` option to select an installed interpreter.
+From this checkout on macOS or Linux with Python 3.10–3.13, use either installer.
 
 ```bash
-pipx install 'git+https://github.com/chrismicah/design-mcp.git@18b87522a49c545dd6204c20762d6fd64145d375'
+uv tool install --force .
 # or
-uv tool install 'git+https://github.com/chrismicah/design-mcp.git@18b87522a49c545dd6204c20762d6fd64145d375'
+pipx install --force .
+design-mcp doctor
 ```
 
-For a local checkout, pass `.` to your installer. [Candidate install matrix](https://github.com/chrismicah/design-mcp/actions/runs/45196397946)
-
-If Design MCP is already installed, add `--force` after `pipx install` or `uv tool install` in the matching command. Run `design-mcp doctor` and reconnect your MCP client after changing the installed version.
-
-Run `design-mcp doctor` in the installed environment. It reports the interpreter and executable, validates bundled resources, and uses a local stdio client to discover the selected tools and call one. Each check reports pass, fail, or skip. A failed check gives a nonzero exit status.
-
-If you see `Unknown command: doctor` or your client lists only the historical tools, run `command -v design-mcp` to see which launcher your shell found. Re-run the pinned install above with `--force` using the installer that owns that launcher. If you keep both installs, run `doctor` using the full path of the verified executable and use that same path as the MCP client's command. Reconnect and confirm that `direct`, `react`, and `check` appear. The old and new launchers can both report version `0.1.0`. [Launcher recovery test](evidence/benchmark-v1/stale-launcher-recovery.json)
+This package uses Python and ships a native console entry point. Use `uvx --from . design-mcp serve` for an on-demand launch from the source directory. A published npm package for `npx` is unavailable. The default server works offline for contract, source, and catalog operations and needs no API key.
 
 ### Claude Code
 
 ```bash
-claude mcp add design-mcp -s user -e DESIGN_MCP_SURFACE=v2 -- design-mcp serve
+claude mcp add design-mcp -s user -- design-mcp serve
 claude mcp get design-mcp
 ```
 
-An alternative in an active virtual environment is `python -m pip install .`. Use the full path to `design-mcp` when it is outside the client's PATH. The MCP runs over stdio and the direction tools use bundled data. They require no API key.
-
 ### Codex
-
-Add the server to your Codex configuration. The `writes` approval mode uses the read-only annotation on the three direction tools.
 
 ```toml
 [mcp_servers.design-mcp]
 command = "design-mcp"
 args = ["serve"]
 default_tools_approval_mode = "writes"
-
-[mcp_servers.design-mcp.env]
-DESIGN_MCP_SURFACE = "v2"
 ```
 
 ### Claude Desktop and Cursor
 
-Add this entry to Claude Desktop’s `claude_desktop_config.json` or Cursor’s `.cursor/mcp.json`. Set `command` to the path printed by `command -v design-mcp` if the client launches outside your shell environment.
+Put this entry in Claude Desktop’s `claude_desktop_config.json` or Cursor’s `.cursor/mcp.json`. If the client uses a different PATH, use the absolute executable printed by `command -v design-mcp`.
 
 ```json
 {
@@ -53,25 +41,52 @@ Add this entry to Claude Desktop’s `claude_desktop_config.json` or Cursor’s 
     "design-mcp": {
       "command": "design-mcp",
       "args": ["serve"],
-      "env": {"DESIGN_MCP_SURFACE": "v2"}
+      "env": {
+        "DESIGN_MCP_WORKSPACE": "/absolute/path/to/your/project"
+      }
     }
   }
 }
 ```
 
-## Give the agent a brief
+The workspace path is optional for generation and source analysis. Set it to a canonical absolute directory for project file access. In Codex, assign it under `[mcp_servers.design-mcp.env]`. In Claude Code, add `-e DESIGN_MCP_WORKSPACE=/absolute/path/to/your/project` before `--`. Use `design-mcp doctor` and reconnect after replacing an installation. The contract profile lists seven tools.
 
-> I need a site for a local bike repair shop. Second Spin does 48-hour tune-ups for $85. We are at 41 Elm Street and take bookings Tuesday to Saturday. Make booking easy to find and let a visitor pick a day to see the booking summary.
+## Workflow
 
-The agent calls `direct` first. Give the audience, task, real content, and any existing brand constraints in the brief. Start with the brief alone so the tool can infer the surface. Use the optional surface argument when the project explicitly calls for one. A very short brief can produce one optional question with a default. If the brief asks for incompatible outcomes, have the agent ask which outcome to build. Apply the direction to the project's data, load its licensed typefaces, and test the main action.
+> Build a shelf locator for library staff. They scan a return and need to see the correct shelf immediately. Make a design contract, show the diff, then audit the draft and give me a live-review checklist.
 
-| Tool | Arguments | Result |
+1. Call `generate_design_system` with the brief, audience, primary task, and optional reference URLs or PNGs. It returns Markdown, a structured contract, CSS tokens, and source-linked rationale. Review supplied links in the browser before applying their visual choices. PNG evidence includes sampled colors and dimensions.
+2. Read the existing contract with `load_or_update_design_md`. Preview `create`, `adopt`, `update`, or `undo`. Use `adopt` to add the versioned block while preserving an existing Markdown document. Review the diff before repeating the same request with `action: "confirm"` and the returned confirmation value.
+3. Use semantic tokens for color, typography, spacing, corners, elevation, and motion. Run `audit_for_slop` on HTML or JSX and the compiled CSS. The audit reports literal values, token drift, generic type and gradients, nested cards, decorative icon tiles, labels, and motion. A named exception includes a design reason. Browser evidence is needed for visual hierarchy, focus, reflow, and actual contrast.
+4. Run `critique_and_polish` for conservative token substitutions and a second source audit. Apply the diff in your editor. Give a fresh agent the exact live candidate and ask it to use the main action and recovery flow at desktop and mobile widths. Record keyboard, reduced motion, and contrast evidence with the supplied hashes.
+
+| Tool | Use it for | Result |
 | --- | --- | --- |
-| `direct` | `brief`, optional `surface` and `avoid` | One reviewed direction and its evidence. Surfaces are `landing`, `dashboard`, `mobile` (web), `portfolio`, `pricing`, `editorial`, `form`. |
-| `react` | `direction_id`, `reaction`, optional `comparison_id` | Concrete changes for “calmer”, “bolder”, “too generic”, or “more like A”. For a compared direction, pass its ID. |
-| `check` | `source_code` | Located source findings for recognized font, copy, surface, and composition patterns. Use a rendered browser to check geometry, imagery, active fonts, motion, and usability. |
+| `generate_design_system` | Start a contract from a product and task | Token roles, Markdown, CSS, rationale, sources |
+| `load_or_update_design_md` | Read or change the workspace contract | Exact diff, before and after hashes, transaction receipt |
+| `audit_for_slop` | Inspect supplied source, public URL or PNG | Prioritized findings, fixes, evidence and gaps |
+| `apply_animation_rules` | Decide whether and how one interaction moves | Purpose, smallest suitable implementation, property and timing tokens, interruption and accessible behavior |
+| `search_design_references` | Find local contracts, design directions, and component pointers | Ranked source-linked records |
+| `extract_tokens_from_url_or_code` | Examine authored values or sampled computed styles | Grouped values and counts, with coverage |
+| `critique_and_polish` | Review and patch an explicitly supplied source | Candidate, diff, new findings, and independent review handoff |
 
-Try “calmer” after the first draft. The advice depends on the selected direction. On a form it suggests more space before a primary button. Other directions can adjust the type scale, accent, spacing, and motion. For the booking example, check that the chosen day appears beside the controls after selection on a phone. [Booking walkthrough and open checks](EVALS.md#candidate-decisions) · [Connected signup and dashboard tests](EVALS.md#connected-first-run-transfer)
+Try “Audit this dialog’s compiled CSS against `DESIGN.md`. Show each hardcoded visual value and name the token to use.” A fixed padding value appears as `token-literal`, with a source line and a replacement. The compliant library-return fixture has zero source findings and reports `needs-live-review`. [Sloppy fixture](tests/fixtures/contract-sloppy.html) · [Token-backed fixture](tests/fixtures/contract-good.html)
+
+Try “Should a shelf-result row move when the barcode scan succeeds? Staff scan repeatedly.” The motion tool returns an instant result for frequent confirmation. For useful motion it starts with CSS or a native value animation, then chooses entry styles, WAAPI, or installed Motion when the interaction merits them. The guidance limits animated properties to opacity and transforms and covers reduced motion, interruption, and exit focus.
+
+### Read and change a contract
+
+Reads and previews leave the project untouched. Enable writes for a specific trusted workspace with `DESIGN_MCP_ALLOW_WRITES=1`. Before confirming, review the diff and its reason and rule. The confirmation binds the current file bytes, proposed bytes, and workspace. If the file changes, request a fresh preview.
+
+The server writes transaction records in `.design-audit/`. They contain before and after snapshots so you can preview and confirm an undo. Treat them as project-local history and exclude them from shared source control if the contract is private. macOS and Linux guarded writes require a filesystem with atomic exchange support. If an editor races a write and automatic recovery cannot safely finish, the receipt identifies the staged recovery file.
+
+### Resources and prompts
+
+Use `design://workspace/DESIGN.md`, `design://workspace/.design`, `design://workspace/tokens.css`, `design://workspace/audit`, and `design://catalog/components` in MCP clients that expose resources. The bundled [starter](design_mcp/contracts/DESIGN.template.md) and [worked example](design_mcp/contracts/DESIGN.example.md) are also available through resources.
+
+Choose `generate-design-system`, `critique-ui`, or `apply-animation-rules` from the prompt list. FastMCP versions that support MCP Skills advertise three workflows. Clients can also read the same instructions under `design://skills/deslop-audit`, `design://skills/animation-decisions`, and `design://skills/independent-polish`. Discovery uses 2026-07-28 stdio and older handshake clients can use the core surface.
+
+Set `DESIGN_MCP_ALLOW_URL_CAPTURE=1` to enable passive public URL capture in the contract tools. It uses a disposable Chrome profile and returns measured evidence from one viewport. Source checks cover supported CSS declarations and markup heuristics. Dynamic JS styles, broader visual judgment, app behavior, and native accessibility require independent evidence. [Implementation audit](AUDIT.md#contract-server-audit)
 
 ## Review an existing interface
 
@@ -80,13 +95,9 @@ Try “calmer” after the first draft. The advice depends on the selected direc
 - **Capture both widths from the terminal.** With Playwriter 0.12.0 installed, run `design-mcp review https://example.com --playwriter`. The command uses a separate Chrome profile, checks the page at 1440 and 390 CSS px, and saves a local preview. [Browser setup](design_mcp/review/README.md)
 - **Your SwiftUI or Electron app.** Copy the matching exporter from this repository into your UI test project. The Swift exporter needs an XCTest target. The Electron exporter reads a supplied BrowserWindow. Run `design-mcp review-app capture.json` to check recorded clipping and hittability. Keep raw desktop screenshots local, or redact visible input values before sharing. [Swift exporter](integrations/desktop/SwiftCapture.swift) · [Electron exporter](integrations/desktop/electron.mjs)
 
-GPT Computer Use tested both Chrome flows on the earlier `0978712` build. The active-tab scan flagged **2.6:1 contrast** and opened a saved comparison that supports keyboard access. A pasted URL returned a **1440 × 900** capture in **6.37 seconds** with five fields masked. A 404 returned focus to the address field and left the saved reviews untouched. These are single walkthrough timings. [Native Chrome receipt](evidence/benchmark-v1/release-native-chrome-0978712.json)
-
-At the install pin, macOS CI captured SwiftUI and Electron before and after a reveal action. SwiftUI went from four to five hittable buttons. Electron cleared the covered control finding and retained the clipping finding. The installed CLI reproduced both results from the exported geometry. [Desktop capture receipts](evidence/benchmark-v1/release-ci-18b87522.json)
-
 ## Compatibility
 
-The default serves `direct`, `react`, and `check` from the reviewed catalog. Set `DESIGN_MCP_SURFACE=both` to add the 14 historical pattern, token, library, and analysis tools, or `legacy` for the historical tools alone. In the legacy search, request `visual_recipes` or `design_system` explicitly in `fields` to include the corresponding guidance.
+The default `contract` surface serves the seven tools above. Set `DESIGN_MCP_SURFACE=v2` for `direct`, `react`, and `check`. Use `legacy` for the 14 historical tools, or `both` for v2 and legacy together. These compatibility profiles use their original behavior. In the legacy search, request `visual_recipes` or `design_system` explicitly in `fields` to include the corresponding guidance.
 
 The package requires Python 3.10 or later. Python 3.10 selects FastMCP 4.1.8. Python 3.11 and later select the 4.2 patch series starting at 4.2.4. [FastMCP 4.1.8](https://pypi.org/project/fastmcp/4.1.8/) · [FastMCP 4.2.4](https://pypi.org/project/fastmcp/4.2.4/)
 
@@ -102,29 +113,9 @@ The new direction library and the historical pattern data have separate roles. H
 
 The optional historical maintenance scripts write to `data/`. Run `python3 scripts/stage_legacy_data.py` from a source checkout before running those scripts. It seeds missing files from the verified snapshot and preserves any existing work. The MCP and review tools read their package resources independently.
 
-## Verified results
+## Verification
 
-At `18b87522`, all eight macOS 15 cells passed on Intel and Apple Silicon with Python 3.10–3.13. The logs verify **16 pinned Git installs, 16 doctor calls, and 96 stdio smoke runs**. The earlier `0978712` package passed **eight clean installs and 48 stdio checks** on Apple Silicon Ventura 13.7.4. Current-package Ventura runtime remains unverified on both architectures. [Exact macOS 15 matrix](evidence/benchmark-v1/release-ci-18b87522.json) · [Earlier Ventura matrix](evidence/benchmark-v1/ventura-tart-0978712.json)
-
-On the Apple Silicon reference Mac, the installed pin reached its first `direct` result in a median **624 ms** across five fresh server processes. Fifteen warm calls took a median **1.65 ms**. The same install passed offline startup and an explicit legacy cache repair from the pinned download. [Offline and startup results](evidence/benchmark-v1/release-cache-18b87522.json)
-
-The PR branch's work-order booking study kept the selected date and price visible at 320, 390, and 1440 px through the first draft and a one-word revision. Blind comparisons favored the revised guidance at both widths. Its package passed all 14 hosted checks at `a700f82`, including 16 macOS 15 clean installs, 96 stdio runs, both Chrome review flows, SwiftUI and Electron fixtures. [Booking comparison](evidence/benchmark-v1/booking-work-order-first.json) · [Hosted receipt](evidence/benchmark-v1/release-ci-a700f82.json) · [Exact follow-up CI at `559aee8`](evidence/benchmark-v1/release-ci-559aee8.json)
-
-All 13 hosted checks passed at the install pin. The hosted Chrome extension reached a masked capture **2.36 seconds** after URL submission in that run. On the BenQ, the exact installed build saved and reopened both captures, switched to After by keyboard, and recovered in the same URL field after a 404. The native popup reported **0.74 seconds** for active-tab review and **1.37 seconds** for pasted URL review, one sample each. [Hosted checks](evidence/benchmark-v1/release-ci-18b87522.json) · [Native BenQ replay](evidence/benchmark-v1/release-native-benq-18b87522.json)
-
-At the `18b87522` pin, `review_page` returned original masked PNGs at 1440 × 900 and 390 × 844. The stdio session recovered after an HTTP 404 and an unsupported URL. [Installed review receipt](evidence/benchmark-v1/release-ci-18b87522.json)
-
-A standalone recovery comparison scored **8.20 desktop / 7.95 phone** for choosing a replacement tool and **7.80 at both widths** for recovering from a lift closure. Both prototypes passed scripted keyboard and touch checks. The installed MCP has a separate benchmark. [Prototype ballots and scope](EVALS.md#standalone-cabinet-and-train-recovery-repairs)
-
-All 36 matched design briefs have blinded scores. The plain generator averaged 92.7 and frozen Design MCP v2 averaged 94.1, with 17 wins, 11 ties, and eight losses. The paired 95% interval of −0.46 to +3.13 points leaves the average advantage inconclusive. [Benchmark and receipts](EVALS.md)
-
-The creative workflow tests different ways to present and use the same site before refining a candidate. Each scored round requires a fresh critic who uses the live site on desktop and phone. The verifier also keeps builder and critic sessions separate across rounds. [Creative round workflow](DESIGN-HARNESS.md#creative-rounds) · [Bakery study](EVALS.md#bakery-live-comparison) · [Editorial study](EVALS.md#creative-study-verification)
-
-River's strongest fixture scored 8.85 from one critic and 8.75 from a second at both widths. A film-vault study tested five rounds and reached 8.45 at both widths in its strongest ballot. The release target is 9.5 from both critics. The daily source report collects leads from Show HN, research, and dated awards including Japan's MUUUUU.ORG. [Vault study](EVALS.md#vault-contact-strip-study) · [Festival study](EVALS.md#counterweight-festival-live-study) · [Creative research and reviews](research/CREATIVE-ROUNDS.md) · [Source review workflow](DESIGN-HARNESS.md#recurring-improvement)
-
-The installed `18b87522` benchmark routed **15 of 36** briefs to the intended surface with only a brief supplied. It matched all six forms and six landing pages. Settings and empty states remain uncovered as exact surfaces. [Exact installed routing](https://github.com/chrismicah/design-mcp/blob/f009b852759f7427356cf08c307c68d904cb094b/evidence/benchmark-v1/release-direct-routing-18b87522.json) · [Earlier comparison](evidence/benchmark-v1/current-direct-routing.json)
-
-In a targeted two-brief comparison, the radio and repair-shop directions averaged 97.9 versus 89.6 for frozen v2. The listening demo and booking summary passed keyboard checks at 1440 and 390 CSS px. [Matched visual results](evidence/benchmark-v1/specific-landing-visual.json) · [Browser actions](evidence/benchmark-v1/specific-landing-actions.json)
+The contract profile has a wire-level verification script and fixtures for source checks, stale confirmations, and undo. See the [current server results](EVALS.md#contract-server-verification), [legacy benchmark](EVALS.md), and [browser and desktop receipts](SMOKE-RECEIPTS.md) for the versions actually tested.
 
 ## Verify locally
 
@@ -134,6 +125,7 @@ From a source checkout with an active virtual environment, install the test depe
 python -m pip install -e . pytest pytest-asyncio
 python -m pytest tests evals
 python scripts/smoke_design_mcp.py design-mcp serve
+python scripts/verify_contract_protocol.py design-mcp serve
 ```
 
 The smoke script exercises every tool in the selected mode. Set `DESIGN_MCP_SURFACE` to verify each mode. [Live smoke](SMOKE-RECEIPTS.md) · [Baseline](evidence/baseline/README.md) · [Comparison](evidence/rebuild/comparison/README.md) · [Corpus audit](CONTENT-AUDIT.md)
