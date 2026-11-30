@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library returns</title>
+<style>
+body {
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+  font-family: var(--type-body);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  padding: var(--space-large);
+}
+h1 { font-family: var(--type-display); }
+form { display: grid; gap: var(--space-medium); }
+input, button { min-height: var(--space-target); border-radius: var(--radius-control); }
+button {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  transition: opacity var(--motion-feedback) var(--motion-easing);
+}
+button:focus-visible { box-shadow: var(--elevation-focus-ring); }
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
+@media (forced-colors: active) {
+  button:focus-visible { outline: var(--space-small) solid currentColor; }
+}
+</style>
+<main>
+  <h1>Find a return shelf</h1>
+  <form>
+    <label for="book-code">Book barcode</label>
+    <input id="book-code" required>
+    <button type="submit">Find shelf</button>
+  </form>
+</main>
+</html>
