@@ -4,14 +4,16 @@ Give a coding agent a `DESIGN.md` contract with named tokens, a concrete interfa
 
 ## Install
 
-From this checkout on macOS or Linux with Python 3.10–3.13, use either installer.
+Install the 0.2 development build on macOS with Python 3.10–3.13.
 
 ```bash
-uv tool install --force .
+uv tool install --force 'git+https://github.com/chrismicah/design-mcp.git@15d3369e3663ce5eac9814588c5c6d436ba6e653'
 # or
-pipx install --force .
+pipx install --force 'git+https://github.com/chrismicah/design-mcp.git@15d3369e3663ce5eac9814588c5c6d436ba6e653'
 design-mcp doctor
 ```
+
+Use `.` as the install source from a local checkout. Add `--python 3.13` to select an installed interpreter.
 
 This package uses Python and ships a native console entry point. Use `uvx --from . design-mcp serve` for an on-demand launch from the source directory. A published npm package for `npx` is unavailable. The default server works offline for contract, source, and catalog operations and needs no API key.
 
@@ -115,7 +117,7 @@ The optional historical maintenance scripts write to `data/`. Run `python3 scrip
 
 ## Verification
 
-The contract profile has a wire-level verification script and fixtures for source checks, stale confirmations, and undo. See the [current server results](EVALS.md#contract-server-verification), [legacy benchmark](EVALS.md), and [browser and desktop receipts](SMOKE-RECEIPTS.md) for the versions actually tested.
+The contract profile passed the source fixture, guarded-write and wire-protocol checks. The prior visual benchmark and native walkthroughs used older revisions. [Current results](evidence/contract-server/) · [Visual benchmark](EVALS.md) · [Browser and desktop receipts](SMOKE-RECEIPTS.md)
 
 ## Verify locally
 

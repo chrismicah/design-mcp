@@ -1,0 +1,123 @@
+{
+  "version": "0.2.0",
+  "commit": "15d3369e3663ce5eac9814588c5c6d436ba6e653",
+  "tests": {
+    "command": "python -m pytest -q tests evals",
+    "passed": 600,
+    "subtests_passed": 122,
+    "warnings": 4
+  },
+  "fixtures": {
+    "good": {
+      "finding_count": 0,
+      "rules": {}
+    },
+    "sloppy": {
+      "finding_count": 19,
+      "rules": {
+        "brand-font": 1,
+        "card-in-card": 1,
+        "exclamation-cta": 1,
+        "generic-cta": 1,
+        "icon-tile": 1,
+        "motion-all": 1,
+        "purple-blue-gradient": 1,
+        "reduced-motion": 1,
+        "rounded-shadow": 1,
+        "startup-blue": 1,
+        "token-literal": 8,
+        "unlabeled-control": 1
+      }
+    }
+  },
+  "local_install_matrix": [
+    {
+      "host": "Host: arm64 macOS 26.5.2, Python 3.10.20",
+      "installers": [
+        "pipx",
+        "uv"
+      ],
+      "fastmcp": "4.1.8",
+      "smoke_runs": 16,
+      "tool_counts": [
+        7,
+        3,
+        17,
+        14,
+        8,
+        4,
+        18,
+        15
+      ],
+      "skills_extension": false,
+      "verified_modern_and_handshake": true,
+      "transcript_sha256": "4e693fd62771140a3b256b6a5aa32908a85fd96f71f84d8f7b6f9863b2304033"
+    },
+    {
+      "host": "Host: arm64 macOS 26.5.2, Python 3.13.3",
+      "installers": [
+        "pipx",
+        "uv"
+      ],
+      "fastmcp": "4.2.6",
+      "smoke_runs": 16,
+      "tool_counts": [
+        7,
+        3,
+        17,
+        14,
+        8,
+        4,
+        18,
+        15
+      ],
+      "skills_extension": true,
+      "verified_modern_and_handshake": true,
+      "transcript_sha256": "00b2264bb36c1266f6e20ef3a846f7f3b977d90ae20392a6dc52ad4e2767a092"
+    }
+  ],
+  "public_url_checkout_smoke": [
+    {
+      "tool": "extract_tokens_from_url_or_code",
+      "milliseconds": 3247,
+      "url": "https://example.com/",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "observations_by_group": {
+        "color": 3,
+        "type": 7,
+        "space": 4,
+        "radius": 1,
+        "elevation": 1,
+        "motion": 2
+      }
+    },
+    {
+      "tool": "audit_for_slop",
+      "milliseconds": 2358,
+      "url": "https://example.com/",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "screenshot_sha256": "1a5accb702c3497c031aa4807fedfdbe6a731516000bc72ba3d8bfef6de2b9bd",
+      "checks": [
+        "sampled flat-background contrast",
+        "horizontal overflow",
+        "covered controls"
+      ],
+      "status": "needs-live-review",
+      "finding_count": 0
+    }
+  ],
+  "pending": [
+    "Independent matched visual benchmark for this profile",
+    "Native client walkthrough at this commit",
+    "New Ventura validation"
+  ],
+  "hosted_portability_for_code_commit": "https://github.com/chrismicah/design-mcp/actions/runs/46522690555"
+}

@@ -2,8 +2,6 @@
 
 The Chrome extension and review CLI scan a page locally and show the first measured issue. The optional MCP tool sends the captured image and layout facts to your connected client for visual critique.
 
-Both Chrome paths reached a saved review in hosted testing and in native Chrome on the BenQ at the README install pin, `18b87522`. The active-tab flow opened a saved contrast comparison and reached After by keyboard. The pasted-address flow recovered from an HTTP 404, captured the public address form, and reopened the same masked preview. The installed MCP also returned original masked images at both widths. [Hosted results at the install pin](../../evidence/benchmark-v1/release-ci-18b87522.json) · [Native BenQ walkthrough](../../evidence/benchmark-v1/release-native-benq-18b87522.json)
-
 ## Three ways in
 
 | Start from | Do this | What happens |
@@ -20,9 +18,9 @@ Each local route produces a scrubbed capture, runs three checks and saves a prev
 
 ## Visual critique and a live task
 
-Install the build pinned in the README. In your MCP client config, change the Design MCP server's arguments to `["serve", "--review"]` and reconnect the server. The tool list should include `review_page`. Select a model and client that can see image attachments returned by MCP. Configure Playwriter in the same client for browser input. [Client setup](../../README.md#install) · [Connect Playwriter](../../evals/v1/README.md#connect-playwriter)
+Install Design MCP. In your MCP client config, change the Design MCP server's arguments to `["serve", "--review"]` and reconnect the server. The tool list should include `review_page`. Select a model and client that can see image attachments returned by MCP. Configure Playwriter in the same client for browser input. [Client setup](../../README.md#install) · [Connect Playwriter](../../evals/v1/README.md#connect-playwriter)
 
-Give your agent a URL and one visitor task. For example:
+Give your agent a URL and one visitor task.
 
 > Review https://designsystem.digital.gov/templates/form-templates/address-form/ at mobile width. Use the Design MCP screenshot to identify the strongest and weakest parts of the form hierarchy. In Playwriter, try reaching Street address with the keyboard. Report where focus goes and whether it is visible. Show the relevant screenshot for each finding.
 
@@ -42,7 +40,7 @@ Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and
 design-mcp review --install-host <extension id>
 ```
 
-That writes two files: Chrome's host manifest for `com.design_mcp.review`, and a launcher that starts the reviewer for that one extension. `--dry-run` prints both paths without writing. `--uninstall-host` removes them.
+The command writes Chrome’s host manifest and a launcher for that extension ID. `--dry-run` prints both paths without writing. `--uninstall-host` removes them.
 
 Open the popup again. For the current page, press **Review this page**. For a public address, paste it and press **Review URL** once. Stay on the Design MCP tab until it shows the capture and a finding or empty state. Use **Open the capture**, **Open the marked-up capture**, or **Open before and after**, depending on the result. An HTTP error returns focus to the address for a retry.
 
@@ -54,7 +52,7 @@ The finding names the region, the problem, one change and a check you can run. F
 
 > “2 of 2 rooms” is hard to read at 390 px wide: its text color #9aa0a6 on #f6f5f1 measures 2.4 to 1, and text this size needs at least 4.5 to 1.
 
-The change line names the exact replacement color: the nearest darker or lighter shade of the current one that reaches 4.5 to 1. The check line states the contrast to measure afterwards. This example is test input worked out by hand, not a recorded page.
+The change identifies the nearest shade that reaches 4.5 to 1 and states how to check it. The quote above comes from a hand-written fixture.
 
 The preview file shows the capture with the region outlined and one **Before / After** control. After recolors the captured text pixels of that region, so the glyphs are the page's own. The file has no scripts, loads nothing from the network, and allows only its own embedded picture and one hash-pinned style sheet.
 
@@ -97,6 +95,8 @@ design-mcp review --evidence capture.json --out ./review-out
 ```
 
 ## Reference Mac verification
+
+The `18b87522` walkthrough saved masked reviews from both Chrome entry points, reached the contrast comparison by keyboard, and recovered from a pasted URL returning HTTP 404. [Hosted result](../../evidence/benchmark-v1/release-ci-18b87522.json) · [BenQ walkthrough](../../evidence/benchmark-v1/release-native-benq-18b87522.json)
 
 Repeat the installed browser acceptance steps on the reference Mac.
 

@@ -1,5 +1,10 @@
 # Design MCP ledger
 
+## November 30 contract server
+
+Shipped the seven-tool 0.2 profile on the draft PR. Independent review reproduced three issues in guarded replacement, reduced-motion detection, and substitutions under a contrast variant. The fixes have explicit regression tests. The pinned build passed 600 tests, 122 subtests, and 32 tool smoke runs across four clean Apple Silicon installs. Public URL audit and token extraction ran through isolated Chrome. The prior visual benchmark and native walkthrough remain tied to their original revisions. [Results](evidence/contract-server/) · [Audit](AUDIT.md#contract-server-audit)
+
+
 ## November 24 launcher recovery
 
 Compared the existing pipx launcher and the verified development executable with a local stdio client. Both reported `0.1.0`. The existing pipx launcher exposed 14 historical tools. The verified executable passed `doctor`, produced a booking direction and four reaction changes, and flagged an Inter heading while clearing the Asul control. The test used no model calls. [Exact pin and result counts](evidence/benchmark-v1/stale-launcher-recovery.json)
