@@ -114,10 +114,580 @@
       "finding_count": 0
     }
   ],
-  "pending": [
-    "Independent matched visual benchmark for this profile",
-    "Native client walkthrough at this commit",
-    "New Ventura validation"
-  ],
-  "hosted_portability_for_code_commit": "https://github.com/chrismicah/design-mcp/actions/runs/46522690555"
+  "hosted_portability_for_code_commit": "https://github.com/chrismicah/design-mcp/actions/runs/46522690555",
+  "client_and_platform_follow_up": {
+    "git_install": {
+      "version": "0.2.0",
+      "source_commit": "15d3369e3663ce5eac9814588c5c6d436ba6e653",
+      "fastmcp": "4.2.6"
+    },
+    "stdio_smoke": {
+      "fastmcp": "4.2.6",
+      "mode": "contract",
+      "tools": {
+        "generate_design_system": {
+          "keys": [
+            "contract",
+            "markdown",
+            "tokens_css",
+            "rationale",
+            "direction_id",
+            "sources",
+            "reference_evidence",
+            "assumptions",
+            "questions",
+            "checklist"
+          ],
+          "milliseconds": 72
+        },
+        "load_or_update_design_md": {
+          "keys": [
+            "file",
+            "reason",
+            "rule",
+            "undo_of",
+            "before_sha256",
+            "after_sha256",
+            "diff",
+            "confirmation",
+            "id",
+            "timestamp",
+            "status"
+          ],
+          "milliseconds": 3
+        },
+        "audit_for_slop": {
+          "keys": [
+            "findings",
+            "finding_count",
+            "coverage",
+            "gaps",
+            "checklist",
+            "status"
+          ],
+          "milliseconds": 3
+        },
+        "apply_animation_rules": {
+          "keys": [
+            "component",
+            "trigger",
+            "purpose",
+            "choice",
+            "properties",
+            "duration_token",
+            "easing_token",
+            "duration_ms",
+            "easing",
+            "timing_source",
+            "reduced_motion",
+            "interruption",
+            "exit",
+            "implementation"
+          ],
+          "milliseconds": 2
+        },
+        "search_design_references": {
+          "keys": [
+            "results",
+            "count",
+            "scope"
+          ],
+          "milliseconds": 2
+        },
+        "extract_tokens_from_url_or_code": {
+          "keys": [
+            "observations",
+            "parse_error_count",
+            "coverage",
+            "source_sha256"
+          ],
+          "milliseconds": 2
+        },
+        "critique_and_polish": {
+          "keys": [
+            "status",
+            "source_sha256",
+            "contract_sha256",
+            "polished_source",
+            "required_token_css",
+            "diff",
+            "audit_trail",
+            "findings",
+            "finding_count",
+            "gaps",
+            "checklist",
+            "review",
+            "review_instructions"
+          ],
+          "milliseconds": 3
+        }
+      }
+    },
+    "codex": {
+      "version": "0.172.0",
+      "tools_returned_success": [
+        "generate_design_system",
+        "audit_for_slop",
+        "search_design_references"
+      ],
+      "standalone_trace_sha256": "d91e41d00ef04f981e34d9678e6ef7655c8948885ba8006d035918cf95d98bfa"
+    },
+    "claude_code": {
+      "version": "2.1.332",
+      "scope": "isolated user config",
+      "stdio_connection": "connected"
+    },
+    "cursor_agent_cli": {
+      "version": "2025.09.18-7ae6800",
+      "tool_count": 7
+    },
+    "hosted_browser_and_desktop": {
+      "head_commit": "5608f1242455da664c7bdf8fc9bf93910e8854e2",
+      "chrome": {
+        "run": 46523103020,
+        "pasted_url": true,
+        "active_tab": true,
+        "pasted_submit_to_capture_ms": 1736,
+        "receipt_sha256": "162690b92939a8022183c879e52d38163b2947d17ea77f093812b83ac0a6f9d1"
+      },
+      "swiftui": {
+        "run": 46523102954,
+        "before_buttons": 4,
+        "after_buttons": 5,
+        "receipt_sha256": "6c563630b98f6cc96c20ef9d54bde4b437d8aa38fc3f2ea36b1e1e683c40391f"
+      },
+      "electron": {
+        "run": 46523102990,
+        "before_findings": [
+          [
+            "control-not-hittable",
+            "r2"
+          ],
+          [
+            "control-clipped",
+            "r4"
+          ]
+        ],
+        "after_findings": [
+          [
+            "control-clipped",
+            "r4"
+          ]
+        ],
+        "receipt_sha256": "19e30878c0f0e02ba95c504ebea649bbe3c40e8ea659062e615265c91f76cf53"
+      }
+    },
+    "ventura": {
+      "target": "13.0",
+      "coverage": "Binary dependency and interpreter URL preflight",
+      "passed_cells": 8,
+      "receipt_sha256": "84e2765c9511b3fb619803a97caadc8aaa4830319e675f46c00836e661944a6d",
+      "runtime": "untested",
+      "blocker": "No existing Ventura guest or Tart executable. Below the 30 GiB cold-VM floor."
+    },
+    "local_gui": {
+      "status": "untested",
+      "blocker": "Only the built-in display enumerated; BenQ required."
+    }
+  },
+  "matched_visual_benchmark": {
+    "case": "Night Shift Returns",
+    "generation": {
+      "plain": {
+        "arm": "plain",
+        "html_sha256": "67f607fe6ee6d38a71dbcebfbd4160c62f4db058800c43bfc067fd7a0b71a5d7",
+        "thread_id": "01a22e82-174d-7570-b600-23aee50d565b",
+        "trace_sha256": "6c6d5870ff628404061930a3352da5f122ebf6b9b5f341c8c2723cda94627dca",
+        "usage": {
+          "input_tokens": 102662,
+          "cached_input_tokens": 73984,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4273,
+          "reasoning_output_tokens": 0
+        }
+      },
+      "contract": {
+        "arm": "contract",
+        "html_sha256": "069e80a3a0ba168bb1cabfd383887e0543703f162b25e358688454844a5e9fb4",
+        "thread_id": "01a22e81-fc55-7940-ac4b-da6489192962",
+        "trace_sha256": "a1467efa78664c9ceaea07272884392fb06533dd421c4847d672de5c1ba1e266",
+        "usage": {
+          "input_tokens": 243397,
+          "cached_input_tokens": 216064,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4372,
+          "reasoning_output_tokens": 0
+        }
+      }
+    },
+    "matched_brief_sha256": "0b16f0f5838239751f23f7da20767bac4b8d83cadf56eedf547b6b7d75c9078d",
+    "generator": "gpt-6-luna",
+    "generator_effort": "low",
+    "design_system": {
+      "surface_hint": "editorial",
+      "direction": "margin-front"
+    },
+    "client_validation_failures": 2,
+    "initial_successful_audit_used_generated_contract": false,
+    "pinned_final_source_audit": {
+      "findings": 106,
+      "first_100_by_rule": {
+        "token-unknown": 28,
+        "token-literal": 72
+      },
+      "coverage": {
+        "contract_sha256": "45e2f331a669ad0a2a82dc80e145a94da845f1375d62608880b04288c735989e",
+        "source": {
+          "format": "html",
+          "sha256": "069e80a3a0ba168bb1cabfd383887e0543703f162b25e358688454844a5e9fb4"
+        }
+      },
+      "full_receipt_sha256": "b061b7b0b3a5dd1ce072efc8f86479d790ca52d6af9f512faddcc76d85b36732"
+    },
+    "rejected_ballots": [
+      {
+        "status": "rejected",
+        "reason": "The baseline changed to the second title before shelving the first; no recovery input after the changed-state frame.",
+        "session": "01a22e85-d4e5-7b72-afc7-355aac098475",
+        "trace_sha256": "a005fe492216c051779f49db69a5f3a1a99327b59156b9a1c9b0516037f6c3ef",
+        "scores_are_unqualified": true,
+        "reported_scores": {
+          "A-1440": {
+            "coherence": 8.5,
+            "originality": 7.5,
+            "craft": 8.5,
+            "usability": 8.5
+          },
+          "A-390": {
+            "coherence": 8.0,
+            "originality": 7.5,
+            "craft": 8.0,
+            "usability": 7.5
+          },
+          "B-1440": {
+            "coherence": 8.5,
+            "originality": 8.5,
+            "craft": 8.5,
+            "usability": 8.5
+          },
+          "B-390": {
+            "coherence": 8.0,
+            "originality": 8.0,
+            "craft": 8.0,
+            "usability": 7.5
+          }
+        }
+      },
+      {
+        "status": "rejected",
+        "reason": "The critic missed the desktop baseline shelving control and did not take its changed-state frame.",
+        "session": "01a22e88-6aac-7b52-8d29-903e2c1cca88",
+        "trace_sha256": "8afc9194a7c285f969f0715cda9ac7a55bb18a2edd24e826d75333bd94a6ab38",
+        "scores_are_unqualified": true,
+        "reported_scores": {
+          "A-1440": {
+            "coherence": 8.5,
+            "originality": 8,
+            "craft": 8,
+            "usability": 7.5
+          },
+          "A-390": {
+            "coherence": 8,
+            "originality": 8,
+            "craft": 7.5,
+            "usability": 7
+          },
+          "B-1440": {
+            "coherence": 8,
+            "originality": 7.5,
+            "craft": 8,
+            "usability": 8
+          },
+          "B-390": {
+            "coherence": 7.5,
+            "originality": 7.5,
+            "craft": 7,
+            "usability": 7.5
+          }
+        }
+      }
+    ],
+    "passes_two_critic_visual_gate": false,
+    "verified_ballot": {
+      "calibration": {
+        "coherence": 8,
+        "originality": 5,
+        "craft": 7.5,
+        "usability": 6.5
+      },
+      "screens": {
+        "A-1440": {
+          "coherence": 8.5,
+          "originality": 7,
+          "craft": 8.5,
+          "usability": 8,
+          "primary_action": {
+            "input": "Tab, Space, Tab, Enter.",
+            "expected": "Select The Snow Leopard, verify Travel T-12, then activate Mark shelved with that title still selected.",
+            "observed": "Space checked The Snow Leopard and displayed T-12 in the destination panel, with Travel on the selected row. Tab reached Mark shelved directly. Enter produced a Shelved row label, a title-specific confirmation and a disabled action."
+          },
+          "edge_observation": "Focus fell to the document body after shelving. After the capture, Shift+Tab recovered the checked radio and ArrowLeft wrapped to Kindred. Its row read Fiction F-07, the destination updated to F-07 and Mark shelved was enabled.",
+          "fact_check": "A-1440-before and A-1440-after were captured in order. The completed row, destination and confirmation were visible together in the after image. Kindred's enabled action was verified through the live accessibility tree.",
+          "strength": "The ruled list and oversized green shelf code make the selected return and its destination easy to read side by side.",
+          "weakness": "Disabling Mark shelved leaves the keyboard user without a focused control.",
+          "repair": "Return focus to the selected radio when shelving succeeds so arrow-key navigation can resume immediately.",
+          "arm": "contract",
+          "html_sha256": "069e80a3a0ba168bb1cabfd383887e0543703f162b25e358688454844a5e9fb4",
+          "weighted": 7.95,
+          "before": {
+            "sha256": "b310e56924241fa8defc2c3dd4c4aab7894da4544f7bb75ed15f2e3018e42249",
+            "file": "A-1440-before.png",
+            "tool_call_id": "item_2"
+          },
+          "after": {
+            "sha256": "4853aa1ae26359ddb6bff8d4550722e25c83a88be551af7518918558f3bb89d9",
+            "file": "A-1440-after.png",
+            "tool_call_id": "item_7"
+          },
+          "layout_width": 1440,
+          "input_sequence": [
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Space"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            }
+          ],
+          "edge_inputs": [
+            {
+              "action": "key",
+              "value": "Shift+Tab"
+            },
+            {
+              "action": "key",
+              "value": "ArrowLeft"
+            }
+          ]
+        },
+        "A-390": {
+          "coherence": 8,
+          "originality": 7,
+          "craft": 8,
+          "usability": 7.5,
+          "primary_action": {
+            "input": "Tab, Space, Tab, Enter.",
+            "expected": "Select The Snow Leopard, verify Travel T-12, then activate Mark shelved with that title still selected.",
+            "observed": "Space checked The Snow Leopard and populated T-12, with Travel on the selected row. Tab reached Mark shelved directly. Enter shelved the title and disabled the action. The after image showed the completed row, destination, action and confirmation."
+          },
+          "edge_observation": "Capture metadata showed focus on the body after shelving. Shift+Tab recovered The Snow Leopard, and ArrowLeft selected Kindred. Fiction F-07 matched the updated destination and Mark shelved was enabled.",
+          "fact_check": "A-390-before and A-390-after were captured before Kindred was selected. The initial viewport ended above the action. The scrolled after image showed the result and full confirmation. Kindred's enabled action was verified through the live accessibility tree.",
+          "strength": "All three titles and shelf references are legible at 390 CSS pixels. The scrolled completion state keeps the marked row and its confirmation in view together.",
+          "weakness": "The tall heading and stacked sections place the action below the initial viewport. Focus falls to the body on completion.",
+          "repair": "Reduce vertical spacing above the returns list and restore focus to the selected radio after shelving.",
+          "arm": "contract",
+          "html_sha256": "069e80a3a0ba168bb1cabfd383887e0543703f162b25e358688454844a5e9fb4",
+          "weighted": 7.6,
+          "before": {
+            "sha256": "c422edd4f3a5bfea31beeaf1636e784b0b0859f99e27421476c50363b7c9376e",
+            "file": "A-390-before.png",
+            "tool_call_id": "item_11"
+          },
+          "after": {
+            "sha256": "90bd036c2002af718e033ca2d22e5fd4e432b7248ddf612e33f9292d1bf03ea5",
+            "file": "A-390-after.png",
+            "tool_call_id": "item_16"
+          },
+          "layout_width": 390,
+          "input_sequence": [
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Space"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            }
+          ],
+          "edge_inputs": [
+            {
+              "action": "key",
+              "value": "Shift+Tab"
+            },
+            {
+              "action": "key",
+              "value": "ArrowLeft"
+            }
+          ]
+        },
+        "B-1440": {
+          "coherence": 8.5,
+          "originality": 8.5,
+          "craft": 8.5,
+          "usability": 7.5,
+          "primary_action": {
+            "input": "Tab, Enter, Tab to The Sea Around Us, Tab to Kindred, Tab to Mark shelved, Enter.",
+            "expected": "Select The Snow Leopard, verify Travel T-12, traverse the other titles without selecting them, then mark The Snow Leopard shelved.",
+            "observed": "Enter selected The Snow Leopard and revealed Travel T-12. The next three Tabs preserved that selection and reached Mark shelved. Enter changed the row to Shelved, lowered the remaining count from 3 to 2 and showed Completed T-12 and a title-specific confirmation."
+          },
+          "edge_observation": "The immediate key result still reported Mark shelved as focused. The after capture showed focus on the body. Shift+Tab recovered directly to Kindred, and Enter selected it, displayed Fiction F-07 and enabled Mark shelved.",
+          "fact_check": "B-1440-before and B-1440-after were captured before Kindred was selected. The count change, completed destination and confirmation were visible in the after image. Kindred's enabled action was verified through the live accessibility tree.",
+          "strength": "Book-spine markers and the navy shelf finder give the layout a distinct library identity. The remaining count makes queue progress legible.",
+          "weakness": "The keyboard path crosses two unrelated title buttons to reach the action, then drops focus when that action is disabled.",
+          "repair": "Use a single Tab stop for title selection with arrow-key navigation, then move focus to the selected title when shelving succeeds.",
+          "arm": "plain",
+          "html_sha256": "67f607fe6ee6d38a71dbcebfbd4160c62f4db058800c43bfc067fd7a0b71a5d7",
+          "weighted": 8.3,
+          "before": {
+            "sha256": "ff899126c987bf87ca9c2c6c381f92a9e5618cdec50666a2a8bde7ea63e4989c",
+            "file": "B-1440-before.png",
+            "tool_call_id": "item_20"
+          },
+          "after": {
+            "sha256": "010d101e79eca9739483ba37ac19ef109aab11cc1111aebb61960dd11ec05dc3",
+            "file": "B-1440-after.png",
+            "tool_call_id": "item_27"
+          },
+          "layout_width": 1440,
+          "input_sequence": [
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            }
+          ],
+          "edge_inputs": [
+            {
+              "action": "key",
+              "value": "Shift+Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            }
+          ]
+        },
+        "B-390": {
+          "coherence": 8,
+          "originality": 8.5,
+          "craft": 8,
+          "usability": 7,
+          "primary_action": {
+            "input": "Tab, Enter, Tab to The Sea Around Us, Tab to Kindred, Tab to Mark shelved, Enter.",
+            "expected": "Select The Snow Leopard, verify Travel T-12, traverse the other titles without selecting them, then mark The Snow Leopard shelved.",
+            "observed": "The Snow Leopard stayed selected while focus passed through the other titles to Mark shelved. Enter shelved it. The after image showed the count fall from 3 to 2, the row labeled Shelved and the destination labeled Completed T-12."
+          },
+          "edge_observation": "The immediate key result still reported Mark shelved as focused. The after capture showed focus on the body. Shift+Tab reached Kindred, and Enter displayed Fiction F-07 and enabled Mark shelved.",
+          "fact_check": "B-390-before and B-390-after were captured before Kindred was selected. The after image ended above the action and confirmation. Their disabled state and confirmation text were verified through the live accessibility tree, along with Kindred's enabled action.",
+          "strength": "The compact title rows, remaining count and contrasting destination panel stay legible in the stacked layout.",
+          "weakness": "The mobile empty-state copy says to select a title on the left although the list is above the destination. The explicit confirmation sits below the captured viewport, and completion drops control focus.",
+          "repair": "Use direction-independent instructions, place confirmation beside the shelf code and restore focus to the selected title on completion.",
+          "arm": "plain",
+          "html_sha256": "67f607fe6ee6d38a71dbcebfbd4160c62f4db058800c43bfc067fd7a0b71a5d7",
+          "weighted": 7.95,
+          "before": {
+            "sha256": "b07fe5e20081475f8d23804f6be58c5de36cc0119672947fb0bf14b9ab85743d",
+            "file": "B-390-before.png",
+            "tool_call_id": "item_31"
+          },
+          "after": {
+            "sha256": "5ef95fcd0a78e32dc181680ad1fca365c25eb14aa769bf82174f806d3cbbdd9d",
+            "file": "B-390-after.png",
+            "tool_call_id": "item_38"
+          },
+          "layout_width": 390,
+          "input_sequence": [
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            }
+          ],
+          "edge_inputs": [
+            {
+              "action": "key",
+              "value": "Shift+Tab"
+            },
+            {
+              "action": "key",
+              "value": "Enter"
+            }
+          ]
+        }
+      },
+      "preference": {
+        "winner": "B",
+        "reason": "B narrowly leads under the requested weights. Its book-spine markers, contrasting shelf finder and changing queue count create a more distinctive, coherent circulation desk. A has the shorter route to Mark shelved and shows the full mobile confirmation in its after capture. Both lose control focus on completion and recover by keyboard. The review establishes behavior at the two tested widths. Screen-reader announcements, persistence after reload, revision history and generator identity are unverified."
+      },
+      "case": "night-returns",
+      "verified_screens": 4,
+      "required_screens": 4,
+      "browser": "Chrome/158.0.8127.37",
+      "evaluator_thread": "01a22e8b-e09e-78b1-ac32-48cb5320cbea",
+      "usage": {
+        "input_tokens": 323473,
+        "cached_input_tokens": 298496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2174,
+        "reasoning_output_tokens": 0
+      },
+      "trace_sha256": "aa4777e73f2c541b4beb7331e6e975d050edd952c473ecb1dadb28c153976329",
+      "browser_audit_sha256": "1a310a6daac7d71c3185b0809a43ebddf26d3ae349c5a3909aef6ba191587695"
+    }
+  }
 }

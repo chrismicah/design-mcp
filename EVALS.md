@@ -581,3 +581,18 @@ Each fresh critic preferred the repaired draft and tested recovery in the same v
 The 0.2 contract profile has a source fixture pair and a transport probe. The deliberately sloppy library-return fixture triggers default type, gradient, nested-card, token, label, and animation findings. The token-backed control has zero source findings and remains in `needs-live-review`. Neither fixture supplies a new blind aesthetic score.
 
 Run `python scripts/smoke_design_mcp.py design-mcp serve` for all seven calls and the confirmed write/undo round trip. Run `python scripts/verify_contract_protocol.py design-mcp serve` for modern discovery without initialization, older handshake discovery, strict argument errors, cache boundaries, and Skills negotiation where supported. Test coverage and host receipts are in [the contract server evidence directory](evidence/contract-server/). [Implementation audit](AUDIT.md#contract-server-audit)
+
+### Night Shift Returns
+
+Separate Codex sessions built the same library-return brief with and without the pinned 0.2 server. The server chose `margin-front` for the editorial hint. The agent submitted two invalid contracts while trying to call the audit. A later stdio replay used the original generated contract and exact final HTML and found 106 source issues. The first 100 findings identified 72 literal values and 28 unknown tokens. The generated interface failed the source audit. [Generation and audit receipt](evidence/contract-server/verification.json)
+
+The first two anonymous Playwriter reviews were rejected. One shelved the second record before the first. The other missed the baseline's desktop shelving control and its changed-state screenshot. The ballot files preserve those failures alongside the screenshots from completed views. [Ballot verification](evidence/contract-server/verification.json)
+
+A fresh GPT-6.2 Sol reviewer completed all four keyboard journeys. The verifier matched the original captures to the tool trace, checked their dimensions and confirmed that each post-action frame changed. Both prototypes recovered after focus dropped when the shelving button became disabled. The reviewer preferred the baseline's book-spine markers, contrasting shelf display, and changing return count.
+
+| Generation | Desktop | Mobile | Input tokens | Cached input | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plain | 8.30 | 7.95 | 102,662 | 73,984 | 4,273 |
+| Design MCP 0.2 | 7.95 | 7.60 | 243,397 | 216,064 | 4,372 |
+
+The MCP draft lost 0.35 points at both widths. It took fewer keystrokes to reach the shelving control, but on mobile the control started below the fold. This single completed pair fell below the two-critic 9.5 release threshold. [Scores, keyboard sequences, and capture hashes](evidence/contract-server/verification.json)

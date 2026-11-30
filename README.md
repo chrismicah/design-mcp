@@ -117,7 +117,9 @@ The optional historical maintenance scripts write to `data/`. Run `python3 scrip
 
 ## Verification
 
-The contract profile passed the source fixture, guarded-write and wire-protocol checks. The prior visual benchmark and native walkthroughs used older revisions. [Current results](evidence/contract-server/) · [Visual benchmark](EVALS.md) · [Browser and desktop receipts](SMOKE-RECEIPTS.md)
+The pinned 0.2 build passed all seven contract calls, including confirmed write and undo. Codex called the installed tools, Claude Code connected via stdio, and Cursor Agent CLI listed all seven. Hosted fixtures passed for Chrome active-tab and pasted-URL review, SwiftUI, and Electron. Ventura dependency resolution passed for both architectures. Fresh Ventura runtime and local GUI walkthroughs remain open. [Verification and limits](evidence/contract-server/) · [Visual benchmark](EVALS.md#contract-server-verification)
+
+In a matched blind browser test, the library-return UI scored 7.95 desktop and 7.60 mobile with Design MCP, versus 8.30 and 7.95 without it. The result fell below the 9.5 release threshold. [Benchmark](EVALS.md#night-shift-returns)
 
 ## Verify locally
 
